@@ -23,15 +23,21 @@ use yii\web\UploadedFile;
 class ProjectController extends Controller
 {
     /** 在其他成员电脑上登记仓库自带的课程文件；不依赖本机数据库 ID。 */
-    public function actionRegisterBundle(int $teamId, int $memberId, string $manifest = 'a-documents-manifest.json'): int
+    public function actionRegisterBundle(int $teamId, int $memberId, string $manifest = 'a-documents-manifest.json', bool $allowMissing = false): int
     {
-        if (!in_array($manifest, ['a-documents-manifest.json', 'b-documents-manifest.json', 'c-documents-manifest.json', 'd-documents-manifest.json'], true)) {
+        if (!in_array($manifest, DocumentStorageService::BUNDLE_MANIFESTS, true)) {
             throw new RuntimeException('不支持的课程资料清单。');
         }
         $bundleFile = Yii::getAlias('@app/data/' . $manifest);
         $bundle = json_decode(file_get_contents($bundleFile), true, 512, JSON_THROW_ON_ERROR);
-        Yii::$app->db->transaction(static function () use ($bundle, $teamId, $memberId): void {
+        $missing = Yii::$app->db->transaction(static function () use ($bundle, $teamId, $memberId, $allowMissing): array {
+            $storage = new DocumentStorageService();
+            $retired = $storage->lockRetiredPaths($teamId);
+            $missing = [];
             foreach ($bundle['documents'] as $entry) {
+                if (in_array($entry['relative_path'], $retired, true)) {
+                    continue;
+                }
                 $document = new ProjectDocument([
                     'project_team_id' => $teamId,
                     'member_id' => $entry['document_type'] === 'PERSONAL' ? $memberId : null,
@@ -42,7 +48,11 @@ class ProjectController extends Controller
                 if (!$document->validate(['project_team_id', 'member_id', 'document_type', 'title'])) {
                     throw new RuntimeException('资料归属校验失败，请核对团队及资料所属成员编号。');
                 }
-                $path = (new DocumentStorageService())->resolve($document);
+                $path = $storage->resolve($document, $allowMissing);
+                if ($path === null) {
+                    $missing[] = $entry['original_name'];
+                    continue;
+                }
                 if (!hash_equals($entry['sha256'], hash_file('sha256', $path)) || filesize($path) !== $entry['file_size']) {
                     throw new RuntimeException('资料文件校验失败，请检查仓库文件是否完整。');
                 }
@@ -77,7 +87,11 @@ class ProjectController extends Controller
                 $backupDirectory = $directory . '/assignment-bundle-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(4));
                 FileHelper::createDirectory($backupDirectory);
                 foreach ($superseded as $oldDocument) {
-                    $source = (new DocumentStorageService())->resolve($oldDocument);
+                    $source = $storage->resolve($oldDocument, $allowMissing);
+                    if ($source === null) {
+                        $missing[] = $oldDocument->original_name;
+                        continue;
+                    }
                     $destination = $backupDirectory . '/' . basename($oldDocument->relative_path);
                     if (!copy($source, $destination) || hash_file('sha256', $source) !== hash_file('sha256', $destination)) {
                         throw new RuntimeException('旧作业附件备份失败，本次替换已撤销。');
@@ -95,7 +109,11 @@ class ProjectController extends Controller
                     }
                 }
             }
+            return $missing;
         });
+        foreach ($missing as $name) {
+            $this->stdout("警告：本地缺少附件 {$name}，已跳过。恢复文件后可重新登记。\n");
+        }
         $this->stdout("资料包登记完成，已按清单替换旧版附件，其他记录及原文件保留。\n");
         return ExitCode::OK;
     }

@@ -65,7 +65,8 @@ try {
         . '$config=require ' . var_export($root . '/config/console.php', true) . ';'
         . '$config["components"]["db"]["dsn"]=' . var_export($dsn, true) . ';'
         . '$config["runtimePath"]=' . var_export($directory, true) . ';'
-        . '$app=new yii\console\Application($config); exit($app->runAction("deploy/prepare"));');
+        . '$app=new yii\console\Application($config); if(isset($argv[1])) Yii::setAlias("@app/data", $argv[1]);'
+        . 'exit($app->runAction("deploy/prepare"));');
     [$status, $output, $error] = $run([PHP_BINARY, $console]);
     $check($status === 0, 'fresh deploy command ' . $error);
     $pdo->exec('USE `' . $name . '`');
@@ -130,6 +131,13 @@ try {
     }
     [$status] = $run([PHP_BINARY, $console]);
     $check($status === 0 && $snapshot() === $before && count(glob($directory . '/backups/assignment-bundle-*/records.json')) === 2, 'replacement is repeatable without duplicates or extra backups');
+
+    $pdo->exec("UPDATE tournament SET name = CONCAT(name, '（后台修改）') WHERE year = 2026");
+    $edited = $snapshot();
+    $pdo->exec('ALTER TABLE project_team DROP COLUMN retired_document_paths');
+    [$status, $output, $error] = $run([PHP_BINARY, $console]);
+    $check($status === 0 && str_contains($output, '沿用已初始化的 2026 届赛事数据。')
+        && $snapshot() === $edited, 'restart upgrades the older schema and keeps edited tournament data ' . $error);
 
     // HTTP 直接使用还原库，验证公开页面、资料下载及后台访问控制。
     $socket = stream_socket_server('tcp://127.0.0.1:0');
@@ -200,6 +208,44 @@ try {
     $check((int) curl_getinfo($client, CURLINFO_RESPONSE_CODE) === 403, 'restored backend requires login');
     curl_close($client);
 
+    // 下架和替换内置作业只操作当前随机测试库与文件副本。
+    $shadowData = $directory . '/attachment-test';
+    yii\helpers\FileHelper::copyDirectory($root . '/data', $shadowData);
+    $consoleConfig = (static fn () => require $root . '/config/console.php')();
+    $consoleConfig['components']['db']['dsn'] = $dsn;
+    $consoleConfig['runtimePath'] = $directory;
+    new yii\console\Application($consoleConfig);
+    Yii::setAlias('@app/data', $shadowData);
+    $storage = new app\services\DocumentStorageService();
+    $removed = app\models\ProjectDocument::findOne(['title' => '需求文档']);
+    $check($removed !== null, 'bundled requirements are registered');
+    $removedId = $removed->id;
+    $removedPath = $storage->resolve($removed);
+    $storage->delete($removed);
+    $check(is_file($removedPath) && app\models\ProjectDocument::findOne($removedId) === null,
+        'retiring a stock attachment leaves the shipped file in place');
+    $replacement = app\models\ProjectDocument::findOne(['title' => '设计文档']);
+    $originalPath = $storage->resolve($replacement);
+    $upload = $directory . '/attachment-test-upload.txt';
+    file_put_contents($upload, 'Temporary attachment replacement for restart verification.');
+    $replacement->uploadFile = new yii\web\UploadedFile([
+        'name' => 'replacement.txt', 'tempName' => $upload, 'size' => filesize($upload), 'error' => UPLOAD_ERR_OK,
+    ]);
+    $check($storage->save($replacement) && is_file($originalPath)
+        && $storage->resolve($replacement) !== $originalPath, 'replacing a stock attachment leaves the original in place');
+    $edited = $snapshot();
+    [$status, , $error] = $run([PHP_BINARY, $console, $shadowData]);
+    $check($status === 0 && $snapshot() === $edited, 'retired and replaced attachments stay removed after restart ' . $error);
+    $missing = app\models\ProjectDocument::findOne(['title' => '用户手册']);
+    $missingPath = $storage->resolve($missing);
+    $check(unlink($missingPath) && $missing->delete() === 1, 'legacy removal simulated on the test copy');
+    [$status, $output] = $run([PHP_BINARY, $console, $shadowData]);
+    $check($status === 0 && str_contains($output, '本地缺少附件')
+        && app\models\ProjectDocument::findOne(['title' => '用户手册']) === null,
+        'restart succeeds with a warning when a legacy removal also erased the shipped file');
+    Yii::setAlias('@app/data', null);
+    Yii::$app->db->close();
+
     // 仅在另一个本次创建的空测试库模拟 DDL 中断，检查检查点续建及未知表保护。
     $pdo->exec('CREATE DATABASE `' . $recovery . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci');
     $pdo->exec('USE `' . $recovery . '`');
@@ -232,6 +278,8 @@ try {
     }
     // runtime 内仅保留被忽略的测试日志供失败排查，删除含连接配置的辅助 PHP。
     foreach (glob($directory . '/*.php') as $file) { unlink($file); }
+    if (isset($shadowData) && is_dir($shadowData)) { yii\helpers\FileHelper::removeDirectory($shadowData); }
+    if (isset($upload) && is_file($upload)) { unlink($upload); }
     if (isset($configurationRoot) && is_dir($configurationRoot)) {
         foreach ([$configurationRoot . '/scripts/configure-local.php', $configurationRoot . '/config/db.local.php'] as $file) {
             if (is_file($file)) { unlink($file); }

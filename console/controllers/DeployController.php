@@ -14,6 +14,9 @@ use app\services\MatchDataImportService;
 use app\models\AdminUser;
 use app\models\ProjectMember;
 use app\models\ProjectTeam;
+use app\models\Tournament;
+use app\models\TournamentTeam;
+use app\models\WcMatch;
 use Throwable;
 use Yii;
 use yii\console\Controller;
@@ -27,18 +30,26 @@ class DeployController extends Controller
         try {
             $schema = (new DatabaseSetupService())->prepare();
             $this->stdout(json_encode($schema, JSON_UNESCAPED_UNICODE) . PHP_EOL);
-            $result = (new MatchDataImportService())->import(Yii::getAlias('@app/data/import'));
-            $this->stdout(json_encode($result, JSON_UNESCAPED_UNICODE) . PHP_EOL);
+            $tournament = Tournament::findOne(['year' => Tournament::WORLD_CUP_YEAR]);
+            $initialized = $tournament !== null
+                && (TournamentTeam::find()->where(['tournament_id' => $tournament->id])->exists()
+                    || WcMatch::find()->where(['tournament_id' => $tournament->id])->exists());
+            if ($initialized) {
+                $this->stdout("沿用已初始化的 2026 届赛事数据。\n");
+            } else {
+                $result = (new MatchDataImportService())->import(Yii::getAlias('@app/data/import'));
+                $this->stdout(json_encode($result, JSON_UNESCAPED_UNICODE) . PHP_EOL);
+            }
             $profiles = new \app\services\TeamProfileService();
             $profiles->prepareSchema();
             $this->stdout(json_encode($profiles->importDefaults(), JSON_UNESCAPED_UNICODE) . PHP_EOL);
+            $existingTeam = ProjectTeam::find()->exists();
             if (Yii::$app->runAction('project/init') !== ExitCode::OK) {
                 return ExitCode::DATAERR;
             }
-            $this->registerDocuments();
-            $this->registerDocuments('b-documents-manifest.json');
-            $this->registerDocuments('c-documents-manifest.json');
-            $this->registerDocuments('d-documents-manifest.json');
+            foreach (['a', 'b', 'c', 'd'] as $module) {
+                $this->registerDocuments($module . '-documents-manifest.json', $existingTeam);
+            }
             if (!AdminUser::find()->exists() && Yii::$app->runAction('admin/create', ['wcj_admin']) !== ExitCode::OK) {
                 return ExitCode::DATAERR;
             }
@@ -54,7 +65,7 @@ class DeployController extends Controller
     }
 
     /** 按 A 的资料清单定位成员，避免假定任何数据库内部 ID。 */
-    private function registerDocuments(string $manifest = 'a-documents-manifest.json'): void
+    private function registerDocuments(string $manifest, bool $allowMissing): void
     {
         $profiles = json_decode(file_get_contents(Yii::getAlias('@app/data/project-members.json')), true, 512, JSON_THROW_ON_ERROR);
         $bundle = json_decode(file_get_contents(Yii::getAlias('@app/data/' . $manifest)), true, 512, JSON_THROW_ON_ERROR);
@@ -70,7 +81,7 @@ class DeployController extends Controller
             $this->stdout("请按现有成员归属运行 project/register-bundle 登记课程文件。\n");
             return;
         }
-        if (Yii::$app->runAction('project/register-bundle', [(int) $team->id, (int) $members[0]->id, $manifest]) !== ExitCode::OK) {
+        if (Yii::$app->runAction('project/register-bundle', [(int) $team->id, (int) $members[0]->id, $manifest, $allowMissing]) !== ExitCode::OK) {
             throw new \RuntimeException('课程文件登记失败。');
         }
     }
