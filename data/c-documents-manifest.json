@@ -29,10 +29,10 @@
     {
       "document_type": "TEAM",
       "title": "设计文档",
-      "relative_path": "team/cb5cf89efc568810e222089aba502e19.pdf",
+      "relative_path": "team/e5ebd3b9196fb13277d80b713f5f1c6b.pdf",
       "original_name": "WorldCup Journey 开发小组_设计文档(2413275_2413272_2411539_2414029).pdf",
-      "file_size": 1974545,
-      "sha256": "4d6155c8b0d7d344a96431e0c1d900422f088c1f8e02937a7dc0d136d2b41ab7"
+      "file_size": 651924,
+      "sha256": "e5ebd3b9196fb13277d80b713f5f1c6b557f7a068b8f3c80766820b9c60a6446"
     },
     {
       "document_type": "TEAM",
@@ -41,6 +41,48 @@
       "original_name": "WorldCup Journey 开发小组_项目展示(2413275_2413272_2411539_2414029).pptx",
       "file_size": 14331774,
       "sha256": "4968a02b4d0abe75563ef276aaf63af8bdde1e4b408bee3288dca11291c03413"
+    },
+    {
+      "document_type": "TEAM",
+      "title": "部署文档",
+      "relative_path": "team/9bf3925d67f9e76a5e5947f35a45c1d2.pdf",
+      "original_name": "WorldCup Journey 开发小组_部署文档(2413275_2413272_2411539_2414029).pdf",
+      "file_size": 345820,
+      "sha256": "9bf3925d67f9e76a5e5947f35a45c1d29a7ba93e883930addef45b97eef82666"
+    },
+    {
+      "document_type": "TEAM",
+      "title": "实现文档",
+      "relative_path": "team/3cfc25dd87c23873563c96d1d2812a92.pdf",
+      "original_name": "WorldCup Journey 开发小组_实现文档(2413275_2413272_2411539_2414029).pdf",
+      "file_size": 2228213,
+      "sha256": "3cfc25dd87c23873563c96d1d2812a92aa652f8dc6fdfc1c6a3455af1fa6d885"
+    },
+    {
+      "document_type": "TEAM",
+      "title": "用户手册",
+      "relative_path": "team/5e79df8d3f1da9e85bd41a17a470c866.pdf",
+      "original_name": "WorldCup Journey 开发小组_用户手册(2413275_2413272_2411539_2414029).pdf",
+      "file_size": 2332591,
+      "sha256": "5e79df8d3f1da9e85bd41a17a470c866593445dc641998d1d1c5b60b1cbfb00a"
+    },
+    {
+      "document_type": "TEAM",
+      "title": "项目展示",
+      "relative_path": "team/529db0c5da51c32271e93a49827cda2b.pdf",
+      "original_name": "WorldCup Journey 开发小组_项目展示(2413275_2413272_2411539_2414029).pdf",
+      "file_size": 2188193,
+      "sha256": "529db0c5da51c32271e93a49827cda2bb8012b4ac143b6f24768c6f7c17efe5e"
+    }
+  ],
+  "superseded_documents": [
+    {
+      "document_type": "TEAM",
+      "title": "设计文档",
+      "relative_path": "team/cb5cf89efc568810e222089aba502e19.pdf",
+      "original_name": "WorldCup Journey 开发小组_设计文档(2413275_2413272_2411539_2414029).pdf",
+      "file_size": 1974545,
+      "sha256": "4d6155c8b0d7d344a96431e0c1d900422f088c1f8e02937a7dc0d136d2b41ab7"
     }
   ]
 }

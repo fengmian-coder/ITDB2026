@@ -71,7 +71,7 @@ try {
     $pdo->exec('USE `' . $name . '`');
     $check(count($pdo->query('SHOW TABLES')->fetchAll()) === 15, '15 C tables restored');
     foreach (['national_team' => 48, 'tournament_team' => 48, 'wc_match' => 104, 'match_story' => 8,
-        'admin_user' => 1, 'project_team' => 1, 'project_member' => 4, 'project_document' => 10] as $table => $count) {
+        'admin_user' => 1, 'project_team' => 1, 'project_member' => 4, 'project_document' => 20] as $table => $count) {
         $check((int) $pdo->query('SELECT COUNT(*) FROM ' . $table)->fetchColumn() === $count, 'deployment row count ' . $table);
     }
     $check((int) $pdo->query('SELECT COUNT(*) FROM tournament_team WHERE final_result_code IS NULL')->fetchColumn() === 0, 'final results restored');
@@ -97,24 +97,34 @@ try {
     $check($snapshot() === $before, 'repeat keeps every value, timestamp, administrator and document');
     $check(!str_contains($output, 'Generated password'), 'repeat preserves existing administrator');
 
-    // Simulate an existing installation that still has A's five separate files.
+    // Verify replacement of older personal uploads and the earlier requirements and design attachments.
     $aBundle = json_decode(file_get_contents($root . '/data/a-documents-manifest.json'), true, 512, JSON_THROW_ON_ERROR);
+    $cBundle = json_decode(file_get_contents($root . '/data/c-documents-manifest.json'), true, 512, JSON_THROW_ON_ERROR);
+    $superseded = array_merge($aBundle['superseded_documents'], $cBundle['superseded_documents']);
     $ownerA = $pdo->query("SELECT id,project_team_id FROM project_member WHERE display_name='卢苑'")->fetch(PDO::FETCH_ASSOC);
     $legacyInsert = $pdo->prepare('INSERT INTO project_document (project_team_id,member_id,document_type,title,relative_path,original_name,file_size) VALUES (?,?,?,?,?,?,?)');
-    foreach ($aBundle['superseded_documents'] as $entry) {
-        $legacyInsert->execute([$ownerA['project_team_id'], $ownerA['id'], 'PERSONAL', $entry['title'], $entry['relative_path'], $entry['original_name'], $entry['file_size']]);
+    foreach ($superseded as $entry) {
+        $legacyInsert->execute([$ownerA['project_team_id'], $entry['document_type'] === 'PERSONAL' ? $ownerA['id'] : null,
+            $entry['document_type'], $entry['title'], $entry['relative_path'], $entry['original_name'], $entry['file_size']]);
     }
-    $check((int) $pdo->query('SELECT COUNT(*) FROM project_document')->fetchColumn() === 15, 'legacy five-file installation simulated');
+    $check((int) $pdo->query('SELECT COUNT(*) FROM project_document')->fetchColumn() === 27, 'seven older attachments registered');
     [$status, $output, $error] = $run([PHP_BINARY, $console]);
-    $check($status === 0 && $snapshot() === $before, 'legacy A files replaced while all current records and other tables are preserved');
+    $check($status === 0 && $snapshot() === $before, 'legacy attachments replaced while all current records and other tables are preserved');
     $backups = glob($directory . '/backups/assignment-bundle-*/records.json');
-    $check(count($backups) === 1 && count(json_decode(file_get_contents($backups[0]), true)['documents']) === 5, 'five old records backed up before replacement');
-    foreach ($aBundle['superseded_documents'] as $entry) {
-        $check(hash_file('sha256', dirname($backups[0]) . '/' . basename($entry['relative_path'])) === $entry['sha256']
+    $backupFiles = [];
+    foreach ($backups as $backup) {
+        foreach (json_decode(file_get_contents($backup), true, 512, JSON_THROW_ON_ERROR)['documents'] as $record) {
+            $backupFiles[$record['relative_path']] = dirname($backup) . '/' . basename($record['relative_path']);
+        }
+    }
+    $check(count($backups) === 2 && count($backupFiles) === 7, 'seven old records backed up before replacement');
+    foreach ($superseded as $entry) {
+        $check(isset($backupFiles[$entry['relative_path']])
+            && hash_file('sha256', $backupFiles[$entry['relative_path']]) === $entry['sha256']
             && hash_file('sha256', $root . '/data/' . $entry['relative_path']) === $entry['sha256'], 'old attachment retained and backup verified');
     }
     [$status] = $run([PHP_BINARY, $console]);
-    $check($status === 0 && $snapshot() === $before && count(glob($directory . '/backups/assignment-bundle-*/records.json')) === 1, 'replacement is repeatable without duplicates or extra backups');
+    $check($status === 0 && $snapshot() === $before && count(glob($directory . '/backups/assignment-bundle-*/records.json')) === 2, 'replacement is repeatable without duplicates or extra backups');
 
     // HTTP 直接使用还原库，验证公开页面、资料下载及后台访问控制。
     $socket = stream_socket_server('tcp://127.0.0.1:0');
@@ -143,6 +153,32 @@ try {
         $html = curl_exec($client);
         $check($html !== false && (int) curl_getinfo($client, CURLINFO_RESPONSE_CODE) === 200, 'restored public route ' . $route);
     }
+    $entryUrl = 'http://127.0.0.1:' . $port . '/index.php';
+    curl_setopt($client, CURLOPT_URL, $entryUrl . '?r=project-team/index');
+    $page = new DOMDocument();
+    $page->loadHTML((string) curl_exec($client), LIBXML_NOERROR | LIBXML_NOWARNING);
+    $query = new DOMXPath($page);
+    $teamRows = '//section[contains(concat(" ", normalize-space(@class), " "), " project-team-documents ")]//article';
+    $check($query->query($teamRows)->length === 7, 'team assignment list shows seven entries');
+    $presentation = $query->query($teamRows . '[h4[normalize-space(.)="项目展示"] or div/h4[normalize-space(.)="项目展示"]]');
+    $check($presentation->length === 1 && $query->query('.//a', $presentation->item(0))->length === 2
+        && str_contains($presentation->item(0)->textContent, '下载 PDF')
+        && str_contains($presentation->item(0)->textContent, '下载 PPTX'), 'presentation formats share one row');
+    $teamFiles = array_filter(array_merge($aBundle['documents'], $cBundle['documents']),
+        static fn (array $file): bool => $file['document_type'] === 'TEAM');
+    $entriesByName = array_column($teamFiles, null, 'original_name');
+    $downloads = $query->query($teamRows . '//a');
+    $check($downloads->length === 8, 'eight team attachment links');
+    foreach ($downloads as $link) {
+        $file = $entriesByName[$link->getAttribute('title')] ?? null;
+        $check($file !== null, 'expected link label ' . $link->getAttribute('title'));
+        curl_setopt($client, CURLOPT_URL, $entryUrl . '?' . parse_url($link->getAttribute('href'), PHP_URL_QUERY));
+        $body = curl_exec($client);
+        $check($body !== false && (int) curl_getinfo($client, CURLINFO_RESPONSE_CODE) === 200
+            && strlen($body) === $file['file_size'] && hash('sha256', $body) === $file['sha256'], 'download bytes ' . $file['original_name']);
+        unset($entriesByName[$file['original_name']]);
+    }
+    $check($entriesByName === [], 'every formal attachment and the collaboration guide are downloadable');
     $champion = (int) $pdo->query("SELECT id FROM national_team WHERE fifa_code='ESP'")->fetchColumn();
     $runnerUp = (int) $pdo->query("SELECT id FROM national_team WHERE fifa_code='ARG'")->fetchColumn();
     foreach (['national-team/view&id=' . $champion, 'national-team/compare&left_id=' . $champion . '&right_id=' . $runnerUp] as $route) {

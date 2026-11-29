@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace frontend\controllers;
 
+use app\models\ProjectDocument;
 use app\models\ProjectTeam;
 use app\models\ProjectMember;
 use yii\filters\VerbFilter;
@@ -31,7 +32,29 @@ class ProjectTeamController extends Controller
         $teams = ProjectTeam::find()->with(['members.documents', 'documents'])->orderBy(['id' => SORT_ASC])->all();
         $profiles = json_decode(file_get_contents(\Yii::getAlias('@app/data/project-members.json')), true, 512, JSON_THROW_ON_ERROR);
         $studentNumbers = array_column($profiles, 'student_no', 'display_name');
-        return $this->render('index', compact('teams', 'studentNumbers'));
+        $teamAssignments = [];
+        foreach ($teams as $team) {
+            $teamAssignments[$team->id] = $this->groupTeamAssignments($team->documents);
+        }
+        return $this->render('index', compact('teams', 'studentNumbers', 'teamAssignments'));
+    }
+
+    /** @param ProjectDocument[] $documents */
+    private function groupTeamAssignments(array $documents): array
+    {
+        $groups = [];
+        foreach ($documents as $document) {
+            $extension = strtolower(pathinfo($document->original_name, PATHINFO_EXTENSION));
+            if (in_array($document->title, ['项目展示', '项目展示PPT'], true)
+                && in_array($extension, ['ppt', 'pptx', 'pdf'], true)) {
+                $key = 'presentation:' . pathinfo($document->original_name, PATHINFO_FILENAME);
+                $groups[$key]['title'] = '项目展示';
+                $groups[$key]['documents'][] = $document;
+            } else {
+                $groups[] = ['title' => $document->title, 'documents' => [$document]];
+            }
+        }
+        return array_values($groups);
     }
 
     public function actionMember(mixed $id): string

@@ -58,11 +58,13 @@ class ProjectController extends Controller
                     throw new RuntimeException('资料记录登记失败。');
                 }
             }
-            // 仅替换清单列明、归属和元数据仍匹配的旧个人作业，原实体文件保留。
+            // 仅替换清单列明、归属和元数据仍匹配的旧附件，原实体文件保留。
             $superseded = [];
             foreach ($bundle['superseded_documents'] ?? [] as $entry) {
                 foreach (ProjectDocument::find()->where([
-                    'project_team_id' => $teamId, 'member_id' => $memberId, 'document_type' => 'PERSONAL',
+                    'project_team_id' => $teamId,
+                    'member_id' => $entry['document_type'] === 'PERSONAL' ? $memberId : null,
+                    'document_type' => $entry['document_type'],
                     'relative_path' => $entry['relative_path'], 'title' => $entry['title'],
                     'original_name' => $entry['original_name'], 'file_size' => $entry['file_size'],
                 ])->all() as $oldDocument) {
@@ -94,7 +96,7 @@ class ProjectController extends Controller
                 }
             }
         });
-        $this->stdout("资料包登记完成，已按清单替换旧版个人作业，其他记录及原文件保留。\n");
+        $this->stdout("资料包登记完成，已按清单替换旧版附件，其他记录及原文件保留。\n");
         return ExitCode::OK;
     }
 
