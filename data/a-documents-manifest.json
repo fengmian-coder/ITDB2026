@@ -37,10 +37,10 @@
     {
       "document_type": "TEAM",
       "title": "需求文档",
-      "relative_path": "team/d4b950eafb66455d652e213ebb48a8ab.md",
-      "original_name": "WorldCup Journey 开发小组_需求文档(2413275_2413272_2411539_2414029).md",
-      "file_size": 31347,
-      "sha256": "65faab787d66e4b7fb631a255ee65c32e5fa86451ba89fd21e5a97d13fff5b15"
+      "relative_path": "team/0bb5ca4259f8a684b4e41bbc7d3e8d22.pdf",
+      "original_name": "WorldCup Journey 开发小组_需求文档(2413275_2413272_2411539_2414029).pdf",
+      "file_size": 466749,
+      "sha256": "0bb5ca4259f8a684b4e41bbc7d3e8d22ea3eeb63648b4f7586b82c6d3326608e"
     }
   ],
   "superseded_documents": [
@@ -83,6 +83,14 @@
       "original_name": "互联网数据库Lab3-2413275-卢苑.pdf",
       "file_size": 1513395,
       "sha256": "5bd189ff1d4295043ca29f2b464bb7faef32fc87e1791564e111d368230899d0"
+    },
+    {
+      "document_type": "TEAM",
+      "title": "需求文档",
+      "relative_path": "team/d4b950eafb66455d652e213ebb48a8ab.md",
+      "original_name": "WorldCup Journey 开发小组_需求文档(2413275_2413272_2411539_2414029).md",
+      "file_size": 31347,
+      "sha256": "65faab787d66e4b7fb631a255ee65c32e5fa86451ba89fd21e5a97d13fff5b15"
     }
   ]
 }

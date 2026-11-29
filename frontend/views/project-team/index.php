@@ -11,6 +11,7 @@ use yii\helpers\Html;
 
 /** @var app\models\ProjectTeam[] $teams */
 /** @var array<string, string> $studentNumbers */
+/** @var array $teamAssignments */
 $this->title = '关于我们 · WorldCup Journey';
 $this->params['breadcrumbs'][] = '关于我们';
 ?>
@@ -63,12 +64,13 @@ $this->params['breadcrumbs'][] = '关于我们';
                     <?php endforeach ?>
                 </div>
             <?php endif ?>
+            <?php $assignments = $teamAssignments[$team->id]; ?>
             <section class="project-team-documents" aria-labelledby="team-documents-title-<?= (int) $team->id ?>">
                 <div class="project-section-heading">
                     <h3 id="team-documents-title-<?= (int) $team->id ?>">团队作业</h3>
-                    <span><?= count($team->documents) ?> 份作业</span>
+                    <span><?= count($assignments) ?> 项作业</span>
                 </div>
-                <?= $this->render('_documents', ['documents' => $team->documents, 'emptyMessage' => '团队作业待上传', 'headingTag' => 'h4']) ?>
+                <?= $this->render('_documents', ['documentGroups' => $assignments, 'emptyMessage' => '团队作业待上传', 'headingTag' => 'h4']) ?>
             </section>
         </section>
     <?php endforeach ?>

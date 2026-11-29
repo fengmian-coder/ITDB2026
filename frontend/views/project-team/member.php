@@ -23,6 +23,9 @@ $this->params['breadcrumbs'][] = $member->display_name . '的个人作业';
             <h2 id="personal-documents-title">作业文件</h2>
             <span><?= count($documents) ?> 份作业</span>
         </div>
-        <?= $this->render('_documents', ['documents' => $documents, 'emptyMessage' => '个人作业待上传', 'headingTag' => 'h3', 'ownerName' => $member->display_name]) ?>
+        <?= $this->render('_documents', [
+            'documentGroups' => array_map(static fn ($document): array => ['title' => $document->title, 'documents' => [$document]], $documents),
+            'emptyMessage' => '个人作业待上传', 'headingTag' => 'h3', 'ownerName' => $member->display_name,
+        ]) ?>
     </section>
 </div>
