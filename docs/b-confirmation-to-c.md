@@ -10,7 +10,7 @@
 
 本文逐项给出拟回复意见。文中的“拟同意”是审核草案，不表示 B 已批准 C 修改正式 DDL，也不表示代码或数据库已实现。B 审核后，应记录实际结论、日期和提交号，再由 C 核对落地；审核前继续以现有 V1.1 和已确认约定为准。
 
-依据：[V1.1](../WorldCup_Journey_项目开发协作规范与接口约定_V1.1.md)、[B 字段确认单](b-field-confirmation.md)、[B/C 接口交接文档](b-c-interface-handoff.md)、C 在 origin/C 的回复及[本批数据说明](../data/import/README.md)。原确认单 Q01—Q11 不因这份草稿自动关闭。
+依据：V1.1（历史协作约定；当前结构见[数据字典](data-dictionary.md)）、[B 字段确认单](b-field-confirmation.md)、[B/C 接口交接文档](b-c-interface-handoff.md)、C 在 origin/C 的回复及[本批数据说明](../data/import/README.md)。原确认单 Q01—Q11 不因这份草稿自动关闭。
 
 ## 1. 审计字段逐表方案（对应 C 第 1 项 / Q03）
 

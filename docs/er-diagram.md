@@ -1,8 +1,8 @@
-# WorldCup Journey ER 图（15 表冻结草案）
+# WorldCup Journey ER 图（15 表结构说明）
 
 | 项目 | 内容 |
 |---|---|
-| 文档状态 | 冻结草案；B 七表按 B 拟回复（待 B 负责人审核），A/D 六表待各自确认，C 两表 C 决定 |
+| 文档状态 | 对照当前 `data/install.sql` 的结构参考；历史确认事项保留在文末记录 |
 | 负责人 | C |
 | 依据 | `docs/data-dictionary.md`；V1.1 §3.4 |
 | 对应 DDL | `data/install.sql` |
@@ -32,8 +32,8 @@ erDiagram
     }
 
     tournament_team {
-        BIGINT tournament_id PK
-        BIGINT team_id PK
+        BIGINT tournament_id PK, FK
+        BIGINT team_id PK, FK
         CHAR group_code
         VARCHAR final_result_code
         JSON profile_json
@@ -50,7 +50,7 @@ erDiagram
     wc_match {
         BIGINT id PK
         BIGINT tournament_id FK
-        SMALLINT match_no UK
+        SMALLINT match_no
         BIGINT home_team_id FK
         BIGINT away_team_id FK
         BIGINT stadium_id FK
@@ -80,7 +80,7 @@ erDiagram
 
     match_story {
         BIGINT id PK
-        BIGINT match_id UK
+        BIGINT match_id FK, UK
         VARCHAR title
         VARCHAR summary
         TEXT body
@@ -95,8 +95,8 @@ erDiagram
     }
 
     match_story_tag {
-        BIGINT story_id PK
-        BIGINT tag_id PK
+        BIGINT story_id PK, FK
+        BIGINT tag_id PK, FK
     }
 
     project_team {
@@ -142,7 +142,7 @@ erDiagram
 
     guestbook_reply {
         BIGINT id PK
-        BIGINT message_id UK
+        BIGINT message_id FK, UK
         BIGINT admin_user_id FK
         TEXT content
     }
@@ -151,15 +151,18 @@ erDiagram
     national_team ||--o{ tournament_team : "1:N"
     tournament ||--o{ wc_match : "1:N"
     stadium ||--o{ wc_match : "1:N"
-    national_team ||--o{ wc_match : "home / away / winner"
-    wc_match ||--o{ match_event : "1:N"
+    national_team ||--o{ wc_match : "home_team_id"
+    national_team ||--o{ wc_match : "away_team_id"
+    national_team |o--o{ wc_match : "winner_team_id"
+    wc_match ||--o{ match_event : "match_id"
+    national_team |o--o{ match_event : "team_id"
     wc_match ||--o| match_story : "1:0..1"
     match_story ||--o{ match_story_tag : "1:N"
     match_tag ||--o{ match_story_tag : "1:N"
     project_team ||--o{ project_member : "1:N"
     project_team ||--o{ project_document : "1:N"
-    project_member ||--o{ project_document : "0..1:N"
-    wc_match ||--o{ guestbook_message : "0..N"
+    project_member |o--o{ project_document : "member_id"
+    wc_match |o--o{ guestbook_message : "related_match_id"
     guestbook_message ||--o| guestbook_reply : "1:0..1"
     admin_user ||--o{ guestbook_reply : "1:N"
 ```
@@ -167,6 +170,8 @@ erDiagram
 > `tournament_team.profile_json` 为 2026-11-12 引入的可空 JSON 扩展字段，保存本届球队简介、主教练、三位代表球员及来源快照；不新增表，仍为 15 表。字段结构见 `docs/team-profiles-2026.md`，C 于 2026-11-23 复核并补入 ER 图与数据字典。
 
 ---
+
+`match_no` 与 `tournament_id` 组成联合唯一键，不能将 `match_no` 单列理解为全库唯一。`winner_team_id`、事件的 `team_id`、文件的 `member_id` 和留言的 `related_match_id` 均可空。
 
 ## 2. 关系与基数说明
 
@@ -299,7 +304,7 @@ erDiagram
 
 ---
 
-## 6. 待确认
+## 6. 历史确认事项
 
 1. B 负责人对 B 拟回复（`e0d9e21`）的最终审核。
 2. A 三张表的审计字段/`file_size` 是否可空。
@@ -307,4 +312,4 @@ erDiagram
 4. `final_result_code` 的可靠值。
 5. MySQL 8.0.12 对 CHECK 只解析不强制执行；需 8.0.16+ 才真正生效。
 
-**说明：** 本图是冻结草案，不是四方已签字版本；与 `docs/data-dictionary.md`、`data/install.sql` 必须保持一致。
+**说明：** 上述事项保留早期协作的讨论背景，不作为当前结构的替代依据。字段、可空性及约束以 `data/install.sql` 为准。

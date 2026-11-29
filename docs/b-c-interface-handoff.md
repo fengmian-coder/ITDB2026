@@ -13,7 +13,7 @@
 
 主要依据：
 
-- [V1.1 技术基线](../WorldCup_Journey_项目开发协作规范与接口约定_V1.1.md)：第 3 节字段及数据导入、第 4 节统计、第 5 节接口、第 6 节分工。
+- V1.1 技术基线（历史协作约定；当前结构见[数据字典](data-dictionary.md)）：第 3 节字段及数据导入、第 4 节统计、第 5 节接口、第 6 节分工。
 - [B 字段确认单](b-field-confirmation.md)：仍为待 B/C 确认稿，Q01—Q11 未因本文件产生而自动关闭。
 - 当前 B 模块 Model、Service、Controller、View，以及 `config/db.php`、`config/db.example.php`、`data/install.sql` 的实际内容。
 
@@ -50,9 +50,9 @@
 | [models/MatchTag.php](../models/MatchTag.php) | code/name 规则、code 唯一验证、关联表关系 | 正式字典、唯一约束验证 |
 | [models/MatchStoryTag.php](../models/MatchStoryTag.php) | 联合主键声明、必填 ID、重复组合验证、故事/标签关联 | 正式联合 PK、FK 及删除规则 |
 | [services/MatchQueryService.php](../services/MatchQueryService.php) | 2026 届比赛列表、公开详情、阶段统计；精确过滤/分页、父表预加载、故事发布控制 | 球队资料与真实数据库查询已接入，执行计划专项验收待补 |
-| [controllers/WcMatchController.php](../controllers/WcMatchController.php) | 请求白名单、ID 校验、依赖注入、GET/HEAD、HTTP 异常传播、View 数据交接 | 真实 HTTP 与数据库联调已执行 |
-| [views/wc-match/index.php](../views/wc-match/index.php) | 比赛卡片、阶段/球队 ID 筛选、数组分页、空状态、北京时间 | 名称已接入，国旗路径可展示，A 尚需提供素材 |
-| [views/wc-match/view.php](../views/wc-match/view.php) | 比赛信息、独立比分区域、已发布故事、标签、按原顺序展示事件 | 名称已接入，素材路径按 web/ 根解析，A 尚需提供封面 |
+| [frontend/controllers/WcMatchController.php](../frontend/controllers/WcMatchController.php) | 请求白名单、ID 校验、依赖注入、GET/HEAD、HTTP 异常传播、View 数据交接 | 真实 HTTP 与数据库联调已执行 |
+| [frontend/views/wc-match/index.php](../frontend/views/wc-match/index.php) | 比赛卡片、阶段/球队 ID 筛选、数组分页、空状态、北京时间 | 名称已接入，国旗路径可展示，A 尚需提供素材 |
+| [frontend/views/wc-match/view.php](../frontend/views/wc-match/view.php) | 比赛信息、独立比分区域、已发布故事、标签、按原顺序展示事件 | 名称已接入，素材路径按 web/ 根解析，A 尚需提供封面 |
 | [docs/b-field-confirmation.md](b-field-confirmation.md) | 七表逐字段及 Q01—Q11 确认事项 | C 反馈与正式字典版本 |
 
 已有本地规则、结构、Controller 隔离测试及 View 渲染验证不替代正式数据库联调。本次只做文档核对，不重新执行 SQL、业务测试或宣称端到端验收通过。
