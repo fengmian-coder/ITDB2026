@@ -6,6 +6,7 @@ namespace app\models;
 use yii\db\ActiveQuery;
 use yii\db\ActiveRecord;
 
+/** @property int|string $id */
 class GuestbookMessage extends ActiveRecord
 {
     public const PENDING = 'PENDING';

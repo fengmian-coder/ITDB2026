@@ -54,8 +54,8 @@ class ApiController extends Controller
             return parent::runAction($id, $params);
         } catch (InvalidRouteException $exception) {
             return $this->failure(404, 'NOT_FOUND', '未找到该接口');
-        } catch (HttpException $exception) {
-            $status = $exception->statusCode;
+        } catch (\Throwable $exception) {
+            $status = $exception instanceof HttpException ? $exception->statusCode : 500;
             if ($status >= 500) {
                 Yii::error(['operation' => $id, 'exception' => $exception], self::class);
                 return $this->failure($status, 'SERVER_ERROR', '统计服务暂时不可用，请稍后重试');
@@ -71,9 +71,6 @@ class ApiController extends Controller
                 405 => '接口仅允许 GET 请求', default => '请求未能完成',
             };
             return $this->failure($status, $code, $message);
-        } catch (\Throwable $exception) {
-            Yii::error(['operation' => $id, 'exception' => $exception], self::class);
-            return $this->failure(500, 'SERVER_ERROR', '统计服务暂时不可用，请稍后重试');
         }
     }
 

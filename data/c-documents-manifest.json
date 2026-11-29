@@ -45,10 +45,10 @@
     {
       "document_type": "TEAM",
       "title": "部署文档",
-      "relative_path": "team/9bf3925d67f9e76a5e5947f35a45c1d2.pdf",
+      "relative_path": "team/5befe3be283fb23d074a993b41811a04.pdf",
       "original_name": "WorldCup Journey 开发小组_部署文档(2413275_2413272_2411539_2414029).pdf",
-      "file_size": 345820,
-      "sha256": "9bf3925d67f9e76a5e5947f35a45c1d29a7ba93e883930addef45b97eef82666"
+      "file_size": 434172,
+      "sha256": "5befe3be283fb23d074a993b41811a0407a1b9a8c9e4560b95832c3ec7fd1fbb"
     },
     {
       "document_type": "TEAM",
@@ -69,10 +69,10 @@
     {
       "document_type": "TEAM",
       "title": "项目展示",
-      "relative_path": "team/529db0c5da51c32271e93a49827cda2b.pdf",
+      "relative_path": "team/b80c1f12fe303bb2ebe4eab65b97e5e0.pdf",
       "original_name": "WorldCup Journey 开发小组_项目展示(2413275_2413272_2411539_2414029).pdf",
-      "file_size": 2188193,
-      "sha256": "529db0c5da51c32271e93a49827cda2bb8012b4ac143b6f24768c6f7c17efe5e"
+      "file_size": 6166656,
+      "sha256": "b80c1f12fe303bb2ebe4eab65b97e5e0030a6109b899904c167f582a25f21d9a"
     }
   ],
   "superseded_documents": [
@@ -83,6 +83,22 @@
       "original_name": "WorldCup Journey 开发小组_设计文档(2413275_2413272_2411539_2414029).pdf",
       "file_size": 1974545,
       "sha256": "4d6155c8b0d7d344a96431e0c1d900422f088c1f8e02937a7dc0d136d2b41ab7"
+    },
+    {
+      "document_type": "TEAM",
+      "title": "项目展示",
+      "relative_path": "team/529db0c5da51c32271e93a49827cda2b.pdf",
+      "original_name": "WorldCup Journey 开发小组_项目展示(2413275_2413272_2411539_2414029).pdf",
+      "file_size": 2188193,
+      "sha256": "529db0c5da51c32271e93a49827cda2bb8012b4ac143b6f24768c6f7c17efe5e"
+    },
+    {
+      "document_type": "TEAM",
+      "title": "部署文档",
+      "relative_path": "team/9bf3925d67f9e76a5e5947f35a45c1d2.pdf",
+      "original_name": "WorldCup Journey 开发小组_部署文档(2413275_2413272_2411539_2414029).pdf",
+      "file_size": 345820,
+      "sha256": "9bf3925d67f9e76a5e5947f35a45c1d29a7ba93e883930addef45b97eef82666"
     }
   ]
 }

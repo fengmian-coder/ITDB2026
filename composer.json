@@ -68,8 +68,15 @@
             "yii\\composer\\Installer::postInstall",
             "@php yii bootstrap --interactive=0"
         ],
-        "static": "./vendor/bin/phpstan --memory-limit=-1",
-        "tests": "./vendor/bin/codecept run --env php-builtin"
+        "static": [
+            "@php vendor/bin/codecept build",
+            "@php vendor/bin/phpstan analyse --memory-limit=-1"
+        ],
+        "tests": [
+            "@php vendor/bin/codecept build",
+            "@php vendor/bin/codecept run Unit,Functional",
+            "@php tests/Support/bin/run-acceptance.php"
+        ]
     },
     "extra": {
         "yii\\composer\\Installer::postCreateProject": {

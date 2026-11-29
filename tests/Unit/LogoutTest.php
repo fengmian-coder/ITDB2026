@@ -4,61 +4,25 @@ declare(strict_types=1);
 
 namespace app\tests\Unit;
 
-use frontend\controllers\SiteController;
-use app\models\User;
+use app\models\AdminUser;
+use backend\controllers\AuthController;
 use Yii;
-use yii\base\Security;
-use yii\web\IdentityInterface;
-use yii\web\View;
+use yii\helpers\Url;
+use yii\web\User;
 
 final class LogoutTest extends \Codeception\Test\Unit
 {
-    public function testRenderLogoutLinkWhenUserIsLoggedIn(): void
+    public function testAdminLogoutClearsIdentityAndRedirectsHome(): void
     {
-        $user = User::findIdentity('100');
+        $user = new User(['identityClass' => AdminUser::class, 'enableSession' => false]);
+        $user->setIdentity($this->createMock(AdminUser::class));
+        Yii::$app->set('user', $user);
+        self::assertFalse($user->isGuest);
 
-        $controller = new SiteController(
-            'site',
-            Yii::$app,
-            Yii::$app->mailer,
-            new Security(),
-        );
+        $response = (new AuthController('auth', Yii::$app))->actionLogout();
 
-        $view = new View(['context' => $controller]);
-
-        self::assertNotNull(
-            $user,
-            "Failed asserting that the user identity with ID '100' exists.",
-        );
-        self::assertInstanceOf(
-            IdentityInterface::class,
-            $user,
-            "Failed asserting that the identity is an instance of 'Identity' class.",
-        );
-
-        Yii::$app->user->login($user);
-
-        $html = $view->render('@app/views/layouts/main.php', ['content' => 'Hello World°']);
-
-        self::assertStringContainsString(
-            'Logout (admin)',
-            $html,
-            'Failed asserting that the logout link is rendered for a logged-in user.',
-        );
-        self::assertStringContainsString(
-            'data-method="post"',
-            $html,
-            'Failed asserting that the logout link uses POST method.',
-        );
-
-        $controller->actionLogout();
-
-        $html = $view->render('@app/views/layouts/main.php', ['content' => 'Hello World°']);
-
-        self::assertStringNotContainsString(
-            'Logout (admin)',
-            $html,
-            'Failed asserting that the logout link is not rendered after logout.',
-        );
+        self::assertTrue($user->isGuest);
+        self::assertSame(302, $response->statusCode);
+        self::assertSame(Url::home(true), $response->headers->get('Location'));
     }
 }

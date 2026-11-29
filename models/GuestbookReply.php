@@ -5,6 +5,10 @@ namespace app\models;
 
 use yii\db\ActiveRecord;
 
+/**
+ * @property int|string $message_id
+ * @property int|string $admin_user_id
+ */
 class GuestbookReply extends ActiveRecord
 {
     public static function tableName(): string

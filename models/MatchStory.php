@@ -103,7 +103,8 @@ class MatchStory extends ActiveRecord
     /** 与 Yii boolean 验证的非严格 0/1 语义一致，不把任意非空值视为已发布。 */
     public function isPublished(): bool
     {
-        return is_scalar($this->is_published) && $this->is_published == 1;
+        $value = $this->getAttribute('is_published');
+        return is_scalar($value) && $value == 1;
     }
 
     public function validateIdentifier(string $attribute): void

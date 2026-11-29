@@ -12,10 +12,18 @@ return [
     'controllerNamespace' => 'frontend\controllers',
     'viewPath' => dirname(__DIR__) . '/frontend/views',
     'layoutPath' => dirname(__DIR__) . '/views/layouts',
+    'controllerMap' => [
+        'auth' => [
+            'class' => \backend\controllers\AuthController::class,
+            'viewPath' => dirname(__DIR__) . '/backend/views/auth',
+        ],
+        'admin-dashboard' => \backend\controllers\AdminDashboardController::class,
+    ],
     'bootstrap' => [
         \app\tests\Support\MailerBootstrap::class,
     ],
     'aliases' => [
+        '@backend' => dirname(__DIR__) . '/backend',
         '@frontend' => dirname(__DIR__) . '/frontend',
         '@bower' => '@vendor/bower-asset',
         '@npm'   => '@vendor/npm-asset',

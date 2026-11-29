@@ -12,6 +12,11 @@ namespace app\models;
 use yii\db\ActiveQuery;
 use yii\db\ActiveRecord;
 
+/**
+ * @property int $id
+ * @property string $name
+ * @property-read ProjectDocument[] $documents
+ */
 class ProjectTeam extends ActiveRecord
 {
     public static function tableName(): string

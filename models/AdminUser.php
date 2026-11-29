@@ -7,6 +7,12 @@ use Yii;
 use yii\db\ActiveRecord;
 use yii\web\IdentityInterface;
 
+/**
+ * @property int|string $id
+ * @property string $auth_key
+ * @property int|string $status
+ * @property string $password_hash
+ */
 class AdminUser extends ActiveRecord implements IdentityInterface
 {
     public static function tableName(): string
@@ -34,6 +40,7 @@ class AdminUser extends ActiveRecord implements IdentityInterface
         return $this->auth_key;
     }
 
+    /** @param mixed $authKey */
     public function validateAuthKey($authKey): bool
     {
         return is_string($authKey) && hash_equals($this->auth_key, $authKey);

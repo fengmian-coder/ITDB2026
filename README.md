@@ -105,9 +105,11 @@ Set-Location ITDB2026
 | 用户手册 | [PDF](<docs/deliverables/WorldCup Journey 开发小组_用户手册(2413275_2413272_2411539_2414029).pdf>) | [Markdown](docs/user-manual/用户手册.md) |
 | 项目展示 | [PPTX](<docs/deliverables/WorldCup Journey 开发小组_项目展示(2413275_2413272_2411539_2414029).pptx>) · [PDF](<docs/deliverables/WorldCup Journey 开发小组_项目展示(2413275_2413272_2411539_2414029).pdf>) | — |
 
-[正式交付目录](docs/deliverables/)保留提交版原件。部署 PDF 中的附件数量为导出时的 16 份，当前版本的附件清单和验收数量见上表的部署文档阅读版。
+[正式交付目录](docs/deliverables/)保留提交版文件。部署文档的 PDF 和 Markdown 版均包含当前版本的附件清单和验收说明。
 
 ### 开发参考
+
+运行 `composer static` 执行静态检查，运行 `composer tests` 执行单元、功能和浏览器验收测试。浏览器验收使用临时 MySQL 测试库和独立的本机端口，结束后清理测试库。运行前请启动 MySQL，并使用具备临时库创建和删除权限的本机账号。
 
 - [Windows 一键部署与故障排查](docs/windows-deployment.md)
 - [数据库 ER 图](docs/er-diagram.md)与[数据字典](docs/data-dictionary.md)

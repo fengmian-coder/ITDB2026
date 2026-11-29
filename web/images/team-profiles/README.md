@@ -1,5 +1,19 @@
 # 球队人物资料照
 
+## 五张课程展示照片的许可复核（2026-11-29）
+
+这五张照片的使用许可仍待核实。素材清单继续以 `rights_status: unverified` 记录，沿用既定课程展示安排。
+
+| 图片 | 复核结果 |
+| --- | --- |
+| `cpv-coach.png` · Bubista | 百度百科图片页本次未能打开，现有附件没有附带授权说明。另有身份明确的照片，但未找到覆盖这些照片的开放许可。[FIFA 人物报道](https://www.fifa.com/es/articles/bubista-entrenador-cabo-verde-sueno-primera-copa-del-mundo-historia) · [此前候选核查](../../../docs/team-profile-contributions/photo-search-followup-2026-11-19.md) |
+| `rsa-mokoena.jpg` · Teboho Mokoena | 俱乐部人物页确认球员身份，现有照片没有随附复用许可。此前核查还记录了同名人物及许可标签与版权信息冲突的候选。[日落俱乐部人物页](https://sundownsfc.co.za/player/teboho-mokoena/) · [此前候选核查](../../../docs/team-profile-contributions/photo-search-followup-2026-11-19.md) |
+| `ksa-donis.webp` · Georgios Donis | 亚足联原报道保留版权，未找到该图的单独许可。[亚足联原报道](https://www.the-afc.com/en/national/afc_asian_cup.html/news/asiancup2027-final-draw-what-they-said-3) · [亚足联网站条款](https://www.the-afc.com/en/legal/terms__conditions.html) |
+| `hai-migne.jpg` · Sébastien Migné | 任命报道可追溯图片来源，媒体的站点条款将照片列为受保护内容，未找到这张任命图的单独许可。[任命报道](https://lenouvelliste.com/article/247149/football-sebastien-migne-nouveau-selectionneur-national) · [Le Nouvelliste 使用条款](https://www.lenouvelliste.com/mentions-legales/nouvelliste-cgu) |
+| `hai-ade.jpg` · Ricardo Adé | 个人官网可确认素材来源，人物页未注明这张照片的复用许可。[Ricardo Adé 个人官网](https://ricardoade.com/about) |
+
+本轮按五人的姓名、别名和球队检索了 Wikimedia Commons、Flickr 和 WikiPortraits，未找到同时确认人物身份和照片复用许可的替代图。日后如需扩大使用范围，可在取得逐图授权后更新清单，或使用身份和许可均明确的替代图。
+
 ## 克罗地亚样板
 
 三位球员统一采用 Bryan Berlin / WikiPortraits 拍摄的同场 2026 世界杯照片，按 CC BY-SA 4.0 署名。这是比赛摄影，不是 FIFA 官方定妆照。教练保留有明确许可的 2018 年资料照，单独标记年份。图片使用 Commons 的 500px 预览版，文件原样保存，仅在页面用 CSS 裁切。

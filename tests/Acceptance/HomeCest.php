@@ -9,14 +9,13 @@ use yii\helpers\Url;
 
 final class HomeCest
 {
-    public function ensureThatHomePageWorks(AcceptanceTester $I)
+    public function homeLinksToProjectTeam(AcceptanceTester $I): void
     {
         $I->amOnPage(Url::toRoute('/site/index'));
-        $I->see(\Yii::$app->name);
-
-        $I->seeLink('About');
-        $I->click('About');
-
-        $I->see('This is the About page.');
+        $I->see('每支球队，都有自己的世界杯旅程', 'h1');
+        $I->seeLink('关于我们');
+        $I->click('关于我们');
+        $I->see('关于我们', 'h1');
+        $I->see('团队作业', 'h3');
     }
 }

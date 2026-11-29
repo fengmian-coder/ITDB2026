@@ -112,8 +112,8 @@ try {
             $retiredGuideId = $pdo->lastInsertId();
         }
     }
-    $check($retiredGuideId !== null && (int) $pdo->query('SELECT COUNT(*) FROM project_document')->fetchColumn() === 27,
-        'eight older attachments registered, including the internal guide');
+    $check($retiredGuideId !== null && (int) $pdo->query('SELECT COUNT(*) FROM project_document')->fetchColumn() === 19 + count($superseded),
+        'older attachments registered, including the internal guide');
     [$status, $output, $error] = $run([PHP_BINARY, $console]);
     $check($status === 0 && $snapshot() === $before, 'legacy attachments replaced while all current records and other tables are preserved');
     $backups = glob($directory . '/backups/assignment-bundle-*/records.json');
@@ -123,7 +123,7 @@ try {
             $backupFiles[$record['relative_path']] = dirname($backup) . '/' . basename($record['relative_path']);
         }
     }
-    $check(count($backups) === 2 && count($backupFiles) === 8, 'eight old records backed up before replacement');
+    $check(count($backups) === 2 && count($backupFiles) === count($superseded), 'all old records backed up before replacement');
     foreach ($superseded as $entry) {
         $check(isset($backupFiles[$entry['relative_path']])
             && hash_file('sha256', $backupFiles[$entry['relative_path']]) === $entry['sha256']

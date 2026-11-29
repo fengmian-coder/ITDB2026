@@ -5,32 +5,17 @@ declare(strict_types=1);
 namespace app\tests\Unit;
 
 use frontend\controllers\SiteController;
-use app\models\User;
 use Yii;
-use yii\base\Security;
-use yii\web\View;
+use yii\helpers\Url;
 
 final class LoginTest extends \Codeception\Test\Unit
 {
-    public function testRenderLoginWrongUsername(): void
+    public function testLegacyLoginRedirectsToAdminLogin(): void
     {
-        $controller = new SiteController(
-            'site',
-            Yii::$app,
-            Yii::$app->mailer,
-            new Security(),
-        );
+        $controller = new SiteController('site', Yii::$app, Yii::$app->mailer);
+        $response = $controller->actionLogin();
 
-        $view = new View(['context' => $controller]);
-
-        Yii::$app->user->login(new User());
-
-        $controller->actionLogin();
-
-        self::assertStringNotContainsString(
-            'Logout (admin)',
-            $view->render('@app/views/layouts/main.php', ['content' => 'Hello World°']),
-            'Failed asserting that the logout link is not rendered for a wrong username.',
-        );
+        self::assertSame(302, $response->statusCode);
+        self::assertSame(Url::toRoute(['/auth/login'], true), $response->headers->get('Location'));
     }
 }
