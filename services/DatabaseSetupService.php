@@ -93,6 +93,10 @@ class DatabaseSetupService
         if (is_file($checkpoint)) {
             unlink($checkpoint);
         }
+        // 保留现有 15 表和旧版建表检查点，在同一个部署锁内升级附件登记状态。
+        if ($pdo->query("SHOW COLUMNS FROM `project_team` WHERE Field = 'retired_document_paths'")->fetchColumn() === false) {
+            $pdo->exec('ALTER TABLE `project_team` ADD COLUMN `retired_document_paths` JSON NULL');
+        }
         Yii::$app->db->schema->refresh();
         return ['database' => $database, 'tables' => 15, 'created_tables' => $created];
     }
