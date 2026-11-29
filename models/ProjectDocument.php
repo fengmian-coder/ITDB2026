@@ -12,6 +12,15 @@ use yii\db\ActiveQuery;
 use yii\db\ActiveRecord;
 use yii\web\UploadedFile;
 
+/**
+ * @property int|string $id
+ * @property int|string $project_team_id
+ * @property int|string|null $member_id
+ * @property string $document_type
+ * @property string $title
+ * @property string $relative_path
+ * @property string $original_name
+ */
 class ProjectDocument extends ActiveRecord
 {
     public const TYPES = ['TEAM' => '团队作业', 'PERSONAL' => '个人作业'];

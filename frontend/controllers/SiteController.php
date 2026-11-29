@@ -112,7 +112,7 @@ class SiteController extends Controller
     /**
      * Login action.
      *
-     * @return Response|string
+     * @return Response
      */
     public function actionLogin(): Response
     {
